@@ -1,0 +1,6 @@
+{
+  "name": "主播开播提醒通知小程序",
+  "description": "主播专属微信开播提醒订阅小程序与粉丝运营看板，支持大号小号实时监控、微信模板消息推送、历史回放查询、每日签到促活与广告变现管理。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
