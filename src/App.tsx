@@ -211,6 +211,9 @@ export default function App() {
   const [showJumpGuide, setShowJumpGuide] = useState(false);
   const [currentGuideAccount, setCurrentGuideAccount] = useState<AccountInfo | null>(null);
 
+  // Bilibili Search Guide Modal
+  const [showBiliGuide, setShowBiliGuide] = useState(false);
+
   const showToastMsg = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2500);
@@ -219,6 +222,19 @@ export default function App() {
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard?.writeText(text);
     showToastMsg(`已复制${label}: ${text}`);
+  };
+
+  // Copy Bilibili Name and open 3-step guide
+  const handleCopyBiliName = () => {
+    navigator.clipboard?.writeText(bilibiliAccount.title);
+    showToastMsg(`已复制B站昵称: ${bilibiliAccount.title}`);
+    setShowBiliGuide(true);
+  };
+
+  // Copy Bilibili Space URL
+  const handleCopyBiliUrl = () => {
+    navigator.clipboard?.writeText(bilibiliAccount.url);
+    showToastMsg(`已复制B站主页链接`);
   };
 
   // Toggle account notification
@@ -281,10 +297,10 @@ export default function App() {
 
   // Bilibili replay single account
   const bilibiliAccount = {
-    title: '蔡哥录播与精彩切片',
-    platform: '哔哩哔哩 (B站)',
+    title: '浮夸蔡哥不菜录播',
+    platform: '哔哩哔哩',
     uid: '3493139209783649',
-    desc: '官方授权录播与精彩瞬间切片集中营，点击一键复制 UID 前往 B 站观看',
+    desc: '浮夸蔡哥不菜录播 B站',
     url: 'https://space.bilibili.com/3493139209783649'
   };
 
@@ -627,62 +643,84 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Bilibili Card (UID: 3493139209783649) */}
-              <div className="bg-white border-t-2 border-t-[#FB7299] border-x border-b border-[#E2E8F0] rounded-3xl p-4 shadow-sm space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-11 h-11 rounded-2xl bg-[#FFF0F5] text-[#FB7299] flex items-center justify-center font-black text-sm border border-[#FFD2E2] shadow-2xs">
-                      <Tv className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-xs font-black text-[#0F172A]">{bilibiliAccount.title}</h4>
-                        <span className="px-1.5 py-0.2 rounded bg-[#FFF0F5] text-[#FB7299] text-[9px] font-bold border border-[#FFD2E2]">
-                          B站官方
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-[#64748B] mt-0.5">
-                        平台 · {bilibiliAccount.platform}
-                      </p>
-                    </div>
+              {/* Bilibili Card - Exact layout matching reference image with smart Scheme 1 Copy actions */}
+              <div className="bg-white rounded-3xl p-4 shadow-sm space-y-3.5 relative overflow-hidden border border-[#F1F5F9]">
+                {/* Top Row: Avatar on Left, Bilibili Pill Badge on Right */}
+                <div className="flex items-start justify-between">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs bg-[#EFF6FF] shrink-0">
+                    <StreamerAvatar className="w-full h-full rounded-full border-none" />
                   </div>
+                  <span className="px-3 py-1 bg-[#FF6699] text-white text-xs font-bold rounded-full shadow-xs tracking-wide">
+                    哔哩哔哩
+                  </span>
                 </div>
 
-                <div className="bg-[#FDF8F9] p-3 rounded-2xl border border-[#FDE4EE] text-xs space-y-1">
-                  <p className="text-[11px] text-[#475569] leading-relaxed">
-                    {bilibiliAccount.desc}
-                  </p>
+                {/* Account Title */}
+                <div>
+                  <h3 className="text-base font-black text-[#0F172A] tracking-tight">
+                    {bilibiliAccount.title}
+                  </h3>
                 </div>
 
-                {/* UID display & Copy */}
-                <div className="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E2E8F0] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 text-[#334155]">
-                    <span className="text-[10px] text-[#94A3B8]">B站 UID:</span>
-                    <span className="font-mono font-bold text-[#0F172A] text-xs">{bilibiliAccount.uid}</span>
+                {/* UID Row: Pill with 账号 / UID: xxxx and green 复制 button */}
+                <div className="bg-[#F8FAFC] px-3.5 py-2.5 rounded-xl flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-[#64748B] font-medium">账号 / UID:</span>
+                    <span className="font-mono font-black text-[#0F172A] tracking-wide text-[13px]">{bilibiliAccount.uid}</span>
                   </div>
                   <button
                     onClick={() => copyToClipboard(bilibiliAccount.uid, 'B站UID')}
-                    className="px-3 py-1.5 bg-white hover:bg-[#FFF0F5] text-[#FB7299] border border-[#FFD2E2] rounded-xl font-bold text-xs flex items-center gap-1 transition shadow-2xs"
+                    className="px-2.5 py-0.5 bg-[#D1FAE5] hover:bg-[#A7F3D0] active:scale-95 text-[#059669] rounded-md font-black text-xs transition flex items-center gap-1"
                   >
-                    <Copy className="w-3 h-3" /> 复制 UID
+                    复制
                   </button>
                 </div>
 
-                {/* Quick Button */}
-                <button
-                  onClick={() => copyToClipboard(bilibiliAccount.uid, 'B站UID')}
-                  className="w-full py-2.5 bg-[#FB7299] hover:bg-[#E05D84] active:scale-98 text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5"
-                >
-                  <Copy className="w-3.5 h-3.5" /> 复制 UID 打开哔哩哔哩搜索
-                </button>
+                {/* Introduction Row */}
+                <div className="text-xs text-[#334155] flex items-center gap-2 pt-0.5">
+                  <span className="text-[#64748B]">介绍:</span>
+                  <span className="text-[#334155] font-medium">{bilibiliAccount.desc}</span>
+                </div>
+
+                {/* Action Buttons for Scheme 1: 复制昵称去B站搜 & 复制主页链接 */}
+                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#F1F5F9]">
+                  <button
+                    onClick={handleCopyBiliName}
+                    className="py-2.5 bg-[#FF6699] hover:bg-[#E05587] active:scale-98 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center gap-1.5"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>复制昵称去B站搜</span>
+                  </button>
+                  <button
+                    onClick={handleCopyBiliUrl}
+                    className="py-2.5 bg-[#FFF0F5] hover:bg-[#FFE4EE] text-[#FF6699] border border-[#FFD2E2] rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>复制主页链接</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Helpful Tips Card */}
-              <div className="bg-white border border-[#E2E8F0] rounded-3xl p-4 shadow-sm space-y-2">
-                <h4 className="text-xs font-bold text-[#0F172A]">💡 观看小贴士</h4>
-                <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  点击上方按钮即可一键复制 UID，打开哔哩哔哩 App 搜索框粘贴该 UID，即可直接找到并关注主播录播主页！
-                </p>
+              {/* Helpful Tips Card - 3-Step Search Guide */}
+              <div className="bg-white border border-[#E2E8F0] rounded-3xl p-4 shadow-sm space-y-2.5">
+                <div className="flex items-center gap-1.5">
+                  <Lightbulb className="w-4 h-4 text-[#D97706]" />
+                  <h4 className="text-xs font-bold text-[#0F172A]">B站快速直达指引（3步秒找到）</h4>
+                </div>
+                <div className="space-y-1.5 text-[11px] text-[#475569] leading-relaxed bg-[#F8FAFC] p-3 rounded-2xl border border-[#E2E8F0]">
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FF6699] text-white text-[9px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p>点击上方 <strong className="text-[#FF6699]">【复制昵称去B站搜】</strong> 按钮，已自动复制主播名字；</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FF6699] text-white text-[9px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p>打开哔哩哔哩 App 顶部搜索框粘贴搜索；</p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-[#FF6699] text-white text-[9px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <p>切换到搜索结果顶部的 <strong className="text-[#0F172A]">【用户】</strong> 分类栏，即可直接找到并关注！</p>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -1156,6 +1194,60 @@ export default function App() {
                 className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-bold transition shadow-xs"
               >
                 我知道了，去打开抖音
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            BILIBILI SEARCH GUIDE MODAL (3-Step Search Guide)
+           ========================================================================= */}
+        {showBiliGuide && (
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in">
+            <div className="w-full bg-white rounded-3xl p-5 space-y-4 shadow-2xl border border-[#E2E8F0] animate-in zoom-in-95">
+              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-xl bg-[#FF6699] text-white flex items-center justify-center text-xs font-black">
+                    B
+                  </div>
+                  <h3 className="text-xs font-black text-[#0F172A]">B站昵称已自动复制</h3>
+                </div>
+                <button
+                  onClick={() => setShowBiliGuide(false)}
+                  className="text-[#94A3B8] hover:text-[#0F172A]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="bg-[#FFF0F5] p-3 rounded-2xl border border-[#FFD2E2] space-y-1.5 text-center">
+                <p className="text-[11px] text-[#FF6699] font-bold">
+                  已复制主播 B 站昵称
+                </p>
+                <div className="py-2 bg-white rounded-xl border border-[#FFCCD9]">
+                  <span className="text-sm font-black text-[#0F172A] tracking-wider">
+                    {bilibiliAccount.title}
+                  </span>
+                </div>
+                <p className="text-[10px] text-[#64748B]">
+                  已成功写入手机剪贴板！
+                </p>
+              </div>
+
+              <div className="space-y-2 text-[11px] text-[#475569] bg-[#F8FAFC] p-3 rounded-2xl border border-[#E2E8F0]">
+                <p className="font-bold text-[#0F172A] text-xs">🔍 B站 3 步秒进指南：</p>
+                <div className="space-y-1 text-[11px]">
+                  <p>1. 打开【哔哩哔哩 (B站)】App</p>
+                  <p>2. 点击顶部搜索框并长按【粘贴】</p>
+                  <p>3. 切换至搜索结果顶部【用户】栏，直接点击进入主页！</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowBiliGuide(false)}
+                className="w-full py-2.5 bg-[#FF6699] hover:bg-[#E05587] text-white rounded-xl text-xs font-bold transition shadow-xs"
+              >
+                我知道了，去打开哔哩哔哩
               </button>
             </div>
           </div>
